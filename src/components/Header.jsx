@@ -1,14 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, Sun, Moon } from 'lucide-react';
-import { useTheme } from '../context/ThemeContext';
+import { useTheme } from '../context/useTheme';
 import { motion, AnimatePresence } from 'framer-motion';
 
 const navItems = [
     { name: 'About', href: '#about' },
     { name: 'Experience', href: '#experience' },
     { name: 'Research', href: '#research' },
-    { name: 'Teaching', href: '#teaching' },
-    { name: 'Contact', href: '#contact' },
 ];
 
 const Header = () => {
@@ -67,8 +65,11 @@ const Header = () => {
                         {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
                     </button>
                     <button
+                        type="button"
                         className="text-secondary dark:text-gray-300 hover:text-primary dark:hover:text-primary-bright"
                         onClick={() => setIsOpen(!isOpen)}
+                        aria-label={isOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                        aria-expanded={isOpen}
                     >
                         {isOpen ? <X size={24} /> : <Menu size={24} />}
                     </button>

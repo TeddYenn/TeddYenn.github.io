@@ -1,14 +1,17 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-
-const ThemeContext = createContext();
+import React, { useState, useEffect } from 'react';
+import { ThemeContext } from './useTheme';
 
 export const ThemeProvider = ({ children }) => {
     const [theme, setTheme] = useState(() => {
         // Check local storage or system preference
         if (typeof window !== 'undefined') {
-            const savedTheme = localStorage.getItem('theme');
-            if (savedTheme) {
-                return savedTheme;
+            try {
+                const savedTheme = localStorage.getItem('theme');
+                if (savedTheme === 'light' || savedTheme === 'dark') {
+                    return savedTheme;
+                }
+            } catch {
+                // Ignore storage access errors in restricted browser contexts.
             }
             if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
                 return 'dark';
@@ -21,7 +24,11 @@ export const ThemeProvider = ({ children }) => {
         const root = window.document.documentElement;
         root.classList.remove('light', 'dark');
         root.classList.add(theme);
-        localStorage.setItem('theme', theme);
+        try {
+            localStorage.setItem('theme', theme);
+        } catch {
+            // Ignore storage access errors in restricted browser contexts.
+        }
     }, [theme]);
 
     const toggleTheme = () => {
@@ -33,12 +40,4 @@ export const ThemeProvider = ({ children }) => {
             {children}
         </ThemeContext.Provider>
     );
-};
-
-export const useTheme = () => {
-    const context = useContext(ThemeContext);
-    if (context === undefined) {
-        throw new Error('useTheme must be used within a ThemeProvider');
-    }
-    return context;
 };

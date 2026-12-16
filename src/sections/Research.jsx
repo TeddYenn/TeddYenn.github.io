@@ -1,43 +1,28 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, ExternalLink, Lightbulb, FileText, Image as ImageIcon, X, Maximize2, Github, Clock } from 'lucide-react';
-
-const ItalicizeShiNyP = ({ text }) => {
-    if (!text) return null;
-    const parts = text.split(/(ShiNyP)/);
-    return (
-        <>
-            {parts.map((part, i) =>
-                part === 'ShiNyP' ? <i key={i} className="italic">{part}</i> : part
-            )}
-        </>
-    );
-};
+import { ChevronDown, ExternalLink, Lightbulb, FileText, Image as ImageIcon, Maximize2, Github, Clock } from 'lucide-react';
+import ItalicizeShiNyP from '../components/shared/ItalicizeShiNyP';
+import ImageZoomOverlay from '../components/shared/ImageZoomOverlay';
+import researchItems from '../data/research';
 
 const RenderAuthors = ({ authors }) => {
     if (!authors) return null;
 
-    const parts = authors.split(/(<u>|<\/u>)/);
-    let isUnderlined = false;
+    const parts = authors.split(/(<u>.*?<\/u>)/g);
 
     return (
         <div className="mb-4 flex flex-wrap items-center gap-x-2 text-sm text-gray-500 dark:text-gray-400 italic">
             <span className="not-italic font-semibold text-gray-400 dark:text-gray-500 uppercase text-[10px] tracking-wider shrink-0">Authors:</span>
             <span>
                 {parts.map((part, i) => {
-                    if (part === '<u>') {
-                        isUnderlined = true;
-                        return null;
+                    if (part.startsWith('<u>') && part.endsWith('</u>')) {
+                        return (
+                            <u key={i} className="decoration-primary/40 underline-offset-2 font-medium text-gray-700 dark:text-gray-200">
+                                {part.slice(3, -4)}
+                            </u>
+                        );
                     }
-                    if (part === '</u>') {
-                        isUnderlined = false;
-                        return null;
-                    }
-                    return isUnderlined ? (
-                        <u key={i} className="decoration-primary/40 underline-offset-2 font-medium text-gray-700 dark:text-gray-200">
-                            {part}
-                        </u>
-                    ) : part;
+                    return part;
                 })}
             </span>
         </div>
@@ -64,20 +49,25 @@ const getTimelineIcon = (label) => {
     return <circle cx="12" cy="12" r="10" />;
 };
 
-const TimelineContent = ({ event, isLast, idx }) => {
-    const getColor = (label) => {
-        if (event.color) return event.color;
-        const l = label.toLowerCase();
-        if (l.includes('start')) return 'bg-blue-400';
-        if (l.includes('submit')) return 'bg-orange-400';
-        if (l.includes('publish') || l.includes('finish')) return 'bg-emerald-400';
-        if (l.includes('retract')) return 'bg-rose-400';
-        return 'bg-primary';
-    };
+const TIMELINE_STYLES = {
+    start: { bg: 'bg-blue-400', border: 'border-blue-400', from: 'from-blue-400' },
+    submit: { bg: 'bg-orange-400', border: 'border-orange-400', from: 'from-orange-400' },
+    publish: { bg: 'bg-emerald-400', border: 'border-emerald-400', from: 'from-emerald-400' },
+    retract: { bg: 'bg-rose-400', border: 'border-rose-400', from: 'from-rose-400' },
+    default: { bg: 'bg-primary', border: 'border-primary', from: 'from-primary' },
+};
 
-    const colorClass = getColor(event.label);
-    const borderClass = colorClass.replace('bg-', 'border-');
-    const colorName = colorClass.replace('bg-', '');
+const getTimelineStyle = (label) => {
+    const l = label.toLowerCase();
+    if (l.includes('start')) return TIMELINE_STYLES.start;
+    if (l.includes('submit')) return TIMELINE_STYLES.submit;
+    if (l.includes('publish') || l.includes('finish')) return TIMELINE_STYLES.publish;
+    if (l.includes('retract')) return TIMELINE_STYLES.retract;
+    return TIMELINE_STYLES.default;
+};
+
+const TimelineContent = ({ event, isLast, idx }) => {
+    const timelineStyle = getTimelineStyle(event.label);
 
     return (
         <div className="flex-1 relative group flex flex-col items-center min-w-[100px] md:min-w-0">
@@ -92,10 +82,7 @@ const TimelineContent = ({ event, isLast, idx }) => {
                     initial={{ scaleX: 0 }}
                     animate={{ scaleX: 1 }}
                     transition={{ duration: 0.8, delay: idx * 0.15, ease: "easeInOut" }}
-                    className={`absolute top-[14px] left-1/2 w-full h-[1.5px] origin-left bg-gradient-to-r from-${colorName} to-transparent opacity-60 dark:opacity-80 hidden md:block`}
-                    style={{
-                        background: `linear-gradient(to right, var(--tw-gradient-from), transparent)`
-                    }}
+                    className={`absolute top-[14px] left-1/2 w-full h-[1.5px] origin-left bg-gradient-to-r ${timelineStyle.from} to-transparent opacity-60 dark:opacity-80 hidden md:block`}
                 />
             )}
 
@@ -107,10 +94,10 @@ const TimelineContent = ({ event, isLast, idx }) => {
                 className="relative z-10 mb-4"
             >
                 {/* Subtle outer glow */}
-                <div className={`absolute inset-[-4px] rounded-full blur-[8px] opacity-0 group-hover:opacity-40 transition-opacity duration-300 ${colorClass}`} />
+                <div className={`absolute inset-[-4px] rounded-full blur-[8px] opacity-0 group-hover:opacity-40 transition-opacity duration-300 ${timelineStyle.bg}`} />
 
                 {/* Icon Container */}
-                <div className={`w-8 h-8 rounded-full bg-white dark:bg-gray-800 border-2 ${borderClass} flex items-center justify-center shadow-sm relative transition-all duration-300 group-hover:scale-110 group-hover:shadow-md`}>
+                <div className={`w-8 h-8 rounded-full bg-white dark:bg-gray-800 border-2 ${timelineStyle.border} flex items-center justify-center shadow-sm relative transition-all duration-300 group-hover:scale-110 group-hover:shadow-md`}>
                     <svg
                         width="15"
                         height="15"
@@ -169,154 +156,8 @@ const Timeline = ({ events }) => {
     );
 };
 
-import shinyp_1 from '../assets/research/shinyp/shinyp_1.jpg';
-import shinyp_2 from '../assets/research/shinyp/shinyp_2.jpg';
-import vs_1 from '../assets/research/vs/vs_1.jpg';
-import mi_1 from '../assets/research/mi/mi_1.png';
-import mi_2 from '../assets/research/mi/mi_2.png';
-import mi_3 from '../assets/research/mi/mi_3.png';
-import mi_4 from '../assets/research/mi/mi_4.png';
-
-const researchItems = [
-    {
-        id: 'shinyp',
-        title: 'ShiNyP Platform',
-        tags: ['R/Shiny', 'Population Genetics', 'SNP Analysis & Visualization'],
-        authors: '<u>Yen-Hsiang Huang</u>, Ling-Yu Chen, Endang M. Septiningsih, Pei-Hsiu Kao, Chung-Feng Kao',
-        timeline: [
-            { label: 'Start', date: '2024-07' },
-            { label: 'Submit', date: '2024-11' },
-            { label: 'Publish', date: '2025-05' }
-        ],
-        description: 'ShiNyP offers an integrated, user-friendly platform for efficient and reproducible genome-wide SNP analysis, lowering the technical barrier for population genomics research.',
-        summary: 'Current SNP analysis pipelines are fragmented and require command-line skills, making them inaccessible to many researchers. ShiNyP addresses this gap by integrating all major SNP-based population genetics analysis modules into a single, user-friendly R/Shiny platform, covering the entire workflow with automated visualizations and AI-generated reports.',
-        keyFindings: [
-            'Input: Genome-wide biallelic SNP in Variant Call Format (VCF) file.',
-            'Analysis: Data QC, population genetics analysis, core collection, and more.',
-            'Output: Publication-ready figures, tables, R objects, and free AI-driven report.'
-        ],
-        figures: [
-            { url: shinyp_1, caption: 'Overview of the ShiNyP platform functionality for genome-wide SNP data analysis.' },
-            { url: shinyp_2, caption: 'Graphical outputs generated by the ShiNyP platform using the HGDP dataset. A Phylogenetic NJ tree of 929 individuals, with 354 core samples highlighted in red lines. B Multi‐track Circos plot showing chromosome-level genetic diversity. C–D DAPC scatter plots colored by inferred genetic cluster (C) and by sampling region (D). E Scree plot showing the percentage of variance explained by each principal component. F Manhattan plot depicting selection signatures. G Quantile–quantile (QQ) plot from selection scans. H Interactive Manhattan plot displays SNP overlapping the SIM1, with detailed annotations showed dynamically upon cursor hover. I Schematic representation of the AI‑report system workflow.' }
-        ],
-        links: [
-            { label: 'Full Paper', url: 'https://doi.org/10.1093/molbev/msaf117', type: 'paper' },
-            { label: 'User Manual', url: 'https://teddyenn.github.io/ShiNyP-guide', type: 'doc' },
-            { label: 'Live Demo', url: 'https://teddyhuang.shinyapps.io/ShiNyP_Demo/', type: 'demo' },
-            { label: 'GitHub Repo', url: 'https://github.com/teddyenn/ShiNyP', type: 'github repo' }
-        ]
-    },
-    {
-        id: 'gwas-rice',
-        title: 'GWAS of Anaerobic Germination',
-        tags: ['Rice', 'Hypoxia Tolerance', 'GWAS'],
-        authors: '<u>Yen-Hsiang Huang</u>, Endang M. Septiningsih',
-        timeline: [
-            { label: 'Start', date: '2024-11' },
-            { label: 'Finish', date: '2025-02' }
-        ],
-        description: 'This study identifies key loci and candidate genes associated with anaerobic germination in rice, providing a genomic foundation for functional validation and breeding of flood-tolerant varieties.',
-        summary: 'Anaerobic germination is a key trait for direct-seeded rice under flooding and hypoxic conditions. In this study, we conducted a genome-wide association study (GWAS using 3K Rice Genome data) to identify genetic loci associated with seed germination under anaerobic stress. By integrating high-density SNP data, robust GWAS models, and post-GWAS analyses, we uncovered candidate genomic regions and genes relevant to hypoxia tolerance.',
-        keyFindings: [
-            'A high-quality GWAS dataset was constructed, comprising 327 rice accessions and ~1.9 million SNPs after stringent quality control.',
-            'Phenotypic analysis showed that 14-day measurements were more reliable than 7-day measurements, supporting their use as primary traits for GWAS.',
-            'LD decay was relatively slow, with r² declining to ~0.25 at ~100 kb, justifying the extension of candidate regions during fine mapping.',
-            'Model comparisons indicated that BLINK was stable across different PC numbers, while 5 PCs provided optimal control of population structure based on scree and QQ plots.',
-            'Candidate gene analysis highlighted genes involved in translation, energy metabolism, stress response, and transport, many of which show hypoxia-induced expression.'
-        ],
-        figures: [],
-        links: []
-    },
-    {
-        id: 'edamame',
-        title: 'Selection Footprints in Edamame',
-        tags: ['Vegetable Soybean', 'Population Genetics', 'Breeding', 'Selection Footprints'],
-        authors: '<u>Yen-Hsiang Huang</u>, Chung-Feng Kao',
-        timeline: [
-            { label: 'Start', date: '2022-07' },
-            { label: 'Finish', date: '2024-03' },
-            { label: 'Retract', date: '2024-05' }
-        ],
-        description: 'This study identified reduced genetic diversity and significant differentiation in vegetable soybeans, revealed key selective regions, and highlighted two candidate genes for targeted breeding.',
-        summary: 'Vegetable soybean (edamame) is an important East Asian crop with distinct traits from grain soybeans, shaped by long-term selection, but the underlying genomic changes are not well understood. Our core collection-based pipeline unveils distinctive selection patterns between vegetable and grain soybeans, identifying selection footprints and favorable alleles in vegetable soybeans, and guiding genomic insights for enhanced breeding strategies.',
-        keyFindings: [
-            'A highly representative soybean core collection was established, capturing 100% genetic diversity and >98% allelic coverage from only 10.2% of the total germplasm, while preserving the original population structure.',
-            'Vegetable and grain soybeans are genetically distinct, with vegetable soybeans forming a clearly separated group characterized by lower genetic diversity, higher differentiation, slower LD decay, and signatures of stronger domestication and selection.',
-            'Genome-wide population structure resolved into five groups using 78k high-quality SNPs, revealing close genetic affinity between Taiwanese and Japanese vegetable soybeans and high heterogeneity among grain soybeans.',
-            'Strong selection signatures underlying vegetable soybean improvement were identified, including 67 genomic regions and key candidate genes related to seed and pod development, many overlapping known GWAS QTLs.',
-            'Favorable alleles explain yield-related trait differentiation, as the accumulation of selected alleles shows a strong positive correlation with 100-seed weight in both core and non-core accessions, validating the core collection as an efficient breeding and genetic discovery platform.'
-        ],
-        figures: [
-            { url: vs_1, caption: 'A novel pipeline using core collection framework for selection footprints in vegetable soybeans. The soybean germplasm comprising 2,618 Taiwanese soybean accessions, underwent phenotypic evaluation and Axiom® SoyaSNP180K chip array genotyping. Data quality control was implemented to address missing phenotypic data through multiple imputation (MI), while poor-quality samples and markers were filtered out in single nucleotide polymorphism (SNP) datasets. Core collections (CC) were established for both grain and vegetable soybeans, from the entire collections (EC) of grain and vegetable, respectively, with phenotypic and genotypic datasets. Data analyses were conducted to evaluate population structure, genetic diversity and differentiation. Furthermore, genome-wide scans were performed to pinpoint loci indicative of selection footprints in vegetable soybeans. The validation step involved examining gene function, QTL mapping (GWAS QTLs data), and phenotypic trait to validate the identified loci, genes, and genomic regions. Prospective applications of this methodology hold promise for advancing vegetable soybean breeding and enhancement strategies through targeted selection. (DAPC, discriminant analysis of principal components; UPGMA, unweighted pair group method with arithmetic mean; LD, linkage disequilibrium; AMOVA, analysis of molecular variance; QTL, quantitative trait locus.)' }
-        ],
-        links: [
-            { label: 'Full Article', url: 'https://teddyenn.github.io/population_genomics-edamame/', type: 'paper' }
-        ]
-    },
-    {
-        id: 'imputation',
-        title: 'Phenotype Imputation',
-        tags: ['Vegetable Soybean', 'Germplasm', 'Multiple Imputation', 'Core Collection'],
-        authors: '<u>Yen-Hsiang Huang</u>, Hsin-Mei Ku, Chong-An Wang, Ling-Yu Chen, Shan-Syue He, Shu Chen, Po-Chun Liao, Pin-Yuan Juan, Chung-Feng Kao',
-        timeline: [
-            { label: 'Start', date: '2022-01' },
-            { label: 'Submit', date: '2022-05' },
-            { label: 'Publish', date: '2022-09' }
-        ],
-        description: 'This study demonstrated that phenotypic missing data can bias genetic distance estimation and core collection construction, and showed that multiple imputation enables a more accurate, compact, and representative vegetable soybean core collection for breeding and germplasm utilization.',
-        summary: 'Taiwanese vegetable soybean (edamame) germplasm harbors rich phenotypic diversity but is hindered by widespread missing trait data arising from field and environmental constraints. These missing values distort genetic distance estimates, obscure population structure, and reduce the efficiency of core collection construction. By integrating multiple phenotype imputation with clustering and advanced M-strategy core selection, this study establishes a robust analytical framework that reconstructs true phenotypic variation, clarifies population structure, and enables the development of a highly representative yet minimal core collection. The resulting core collection enhances germplasm management efficiency and provides a reliable foundation for phenotypic and molecular breeding applications.',
-        keyFindings: [
-            'A robust phenotypic multiple imputation framework was established, preserving trait covariance structure and uncertainty while achieving convergence (R̂ < 1.1), effectively reconstructing missing phenotypes without altering overall data structure.',
-            'Weighted k-means clustering of 46 phenotypic traits resolved Taiwanese vegetable soybean germplasm into seven well-defined clusters, explaining 77.8% of total phenotypic variation and revealing clear population structure.',
-            'A highly representative core collection (CC) of only 36 accessions (18% of the total germplasm) was constructed, maintaining 100% qualitative trait coverage and >98% coincidence rate while preserving original diversity, richness, and evenness.',
-            'Compared with cores built from incomplete data, the imputation-based core collection was more compact yet equally representative, demonstrating that missing phenotypes inflate core size and reduce selection precision.',
-            'Phenotypic missing values were shown to systematically underestimate genetic distance, masking unique accessions and biasing core selection; multiple imputation restored true inter-accession differentiation.',
-            'The imputation-based core collection provides an efficient platform for downstream genetic analysis, SNP-based population studies, and trait-focused breeding, substantially improving germplasm utilization and breeding efficiency in Taiwanese vegetable soybean.'
-        ],
-        figures: [
-            { url: mi_1, caption: 'Schematic representation of establishing a core collection (CC) from the entire collection (EC).' },
-            { url: mi_2, caption: 'The flowchart of meta multiple imputation (MI)-based core collection framework.' },
-            { url: mi_3, caption: 'Cluster analysis of Taiwanese edamame accessions.⊕: 31 selected accessions of the core collection. The clustering result of the ECimpu was presented with seven clusters, all accessions of the CC were evenly distributed in each group.' },
-            { url: mi_4, caption: 'Distribution of genetic distance in seven different clusters for 200 accessions in the entire collection. The genetic distance of accession KG0001 and KG0054 was high based on complete phenotypes (ECimpu), while it was pretty low based on observed phenotypes (ECraw). Both of them were included in the CC, suggesting that they have some unique characteristics covered by incomplete data.' },
-        ],
-        links: [
-            { label: 'Full Paper', url: 'https://doi.org/10.3389/fpls.2022.948349', type: 'paper' }
-        ]
-    }
-];
-
 const ResearchCard = ({ item, expandedId, toggleExpand, onImageClick }) => {
-    const [hoverTimer, setHoverTimer] = React.useState(null);
-    const [isHovered, setIsHovered] = React.useState(false);
     const isExpanded = expandedId === item.id;
-
-    const handleMouseEnter = () => {
-        if (isExpanded) return;
-        setIsHovered(true);
-        const timer = setTimeout(() => {
-            if (!isExpanded) {
-                toggleExpand(item.id);
-            }
-        }, 1200);
-        setHoverTimer(timer);
-    };
-
-    const handleMouseLeave = () => {
-        setIsHovered(false);
-        if (hoverTimer) {
-            clearTimeout(hoverTimer);
-            setHoverTimer(null);
-        }
-    };
-
-    // Clear timer if it expands
-    React.useEffect(() => {
-        if (isExpanded && hoverTimer) {
-            clearTimeout(hoverTimer);
-            setHoverTimer(null);
-            setIsHovered(false);
-        }
-    }, [isExpanded, hoverTimer]);
 
     const getLinkIcon = (type) => {
         switch (type) {
@@ -331,21 +172,7 @@ const ResearchCard = ({ item, expandedId, toggleExpand, onImageClick }) => {
         <motion.div
             className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm overflow-hidden border transition-all duration-300 relative ${isExpanded ? 'border-primary dark:border-primary-bright ring-1 ring-primary/10 dark:ring-primary-bright/10' : 'border-gray-100 dark:border-primary-bright/20 hover:border-primary/30 dark:hover:border-primary-bright/30'}`}
             initial={false}
-            onMouseEnter={handleMouseEnter}
-            onMouseLeave={handleMouseLeave}
         >
-            {/* Auto-expand Progress Bar */}
-            <AnimatePresence>
-                {isHovered && !isExpanded && (
-                    <motion.div
-                        initial={{ width: 0 }}
-                        animate={{ width: '100%' }}
-                        exit={{ opacity: 0 }}
-                        transition={{ duration: 1.2, ease: "linear" }}
-                        className="absolute top-0 left-0 h-1 bg-primary/30 dark:bg-primary-bright/30 z-10"
-                    />
-                )}
-            </AnimatePresence>
 
             <button
                 onClick={() => toggleExpand(item.id)}
@@ -449,8 +276,10 @@ const ResearchCard = ({ item, expandedId, toggleExpand, onImageClick }) => {
                                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                             {item.figures.map((fig, idx) => (
                                                 <div key={idx} className="group">
-                                                    <div
-                                                        className="aspect-video bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-600 cursor-zoom-in relative"
+                                                    <button
+                                                        type="button"
+                                                        aria-label={`Zoom figure ${idx + 1}`}
+                                                        className="block w-full aspect-video bg-gray-100 dark:bg-gray-700 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-600 cursor-zoom-in relative"
                                                         onClick={(e) => { e.stopPropagation(); onImageClick(fig.url); }}
                                                     >
                                                         <img
@@ -458,10 +287,10 @@ const ResearchCard = ({ item, expandedId, toggleExpand, onImageClick }) => {
                                                             alt={fig.caption}
                                                             className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                                                         />
-                                                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
+                                                        <span className="absolute inset-0 bg-black/0 group-hover:bg-black/10 transition-colors flex items-center justify-center opacity-0 group-hover:opacity-100">
                                                             <Maximize2 className="text-white drop-shadow-md" size={24} />
-                                                        </div>
-                                                    </div>
+                                                        </span>
+                                                    </button>
                                                     <p className="mt-2 text-xs text-gray-500 dark:text-gray-400 leading-tight">
                                                         <span className="font-semibold text-gray-700 dark:text-gray-300">Fig {idx + 1}. </span>
                                                         <ItalicizeShiNyP text={fig.caption} />
@@ -534,34 +363,11 @@ const Research = () => {
                 </div>
             </div>
 
-            {/* Image Zoom Overlay */}
-            <AnimatePresence>
-                {zoomedImage && (
-                    <motion.div
-                        initial={{ opacity: 0 }}
-                        animate={{ opacity: 1 }}
-                        exit={{ opacity: 0 }}
-                        className="fixed inset-0 z-[60] flex items-center justify-center bg-black/90 p-4 md:p-10 cursor-zoom-out"
-                        onClick={() => setZoomedImage(null)}
-                    >
-                        <motion.button
-                            className="absolute top-6 right-6 p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors"
-                            onClick={() => setZoomedImage(null)}
-                        >
-                            <X size={24} />
-                        </motion.button>
-                        <motion.img
-                            initial={{ scale: 0.9 }}
-                            animate={{ scale: 1 }}
-                            exit={{ scale: 0.9 }}
-                            src={zoomedImage}
-                            alt="Zoomed Research Figure"
-                            className="max-w-full max-h-full object-contain rounded-lg shadow-2xl"
-                            onClick={(e) => e.stopPropagation()}
-                        />
-                    </motion.div>
-                )}
-            </AnimatePresence>
+            <ImageZoomOverlay
+                image={zoomedImage}
+                onClose={() => setZoomedImage(null)}
+                alt="Zoomed Research Figure"
+            />
         </section>
     );
 };

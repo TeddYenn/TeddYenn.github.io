@@ -1,7 +1,8 @@
 import React from 'react';
-import { Github, Linkedin, Mail, BookOpen, Fingerprint } from 'lucide-react';
+import { Github, Linkedin, Mail, BookOpen, Fingerprint, FileText } from 'lucide-react';
 import { motion } from 'framer-motion';
 import headshot from '../assets/headshot.jpg';
+import myCV from '../assets/My_CV_Teddy_(Huang Yen-Hsiang).pdf';
 
 const Hero = () => {
     return (
@@ -48,6 +49,20 @@ const Hero = () => {
                             Bridging the gap between complex biological data and actionable agricultural insights
                             through advanced statistical modeling and software development.
                         </p>
+
+                        <div className="flex justify-center md:justify-start mb-8">
+                            <motion.a
+                                href={myCV}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center gap-2 px-6 py-3 bg-primary dark:bg-primary-bright/10 text-white dark:text-primary-bright border border-transparent dark:border-primary-bright/30 rounded-full hover:bg-primary/90 dark:hover:bg-primary-bright/20 transition-all shadow-lg hover:shadow-primary/25 font-medium group"
+                                whileHover={{ y: -2 }}
+                                whileTap={{ scale: 0.98 }}
+                            >
+                                <FileText size={20} className="group-hover:rotate-12 transition-transform" />
+                                <span>Check Out My CV</span>
+                            </motion.a>
+                        </div>
 
                         <div className="flex justify-center md:justify-start gap-6">
                             <SocialLink href="https://github.com/TeddYenn" icon={<Github size={24} />} label="GitHub" />

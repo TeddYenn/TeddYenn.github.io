@@ -3,8 +3,6 @@ import Header from './components/Header';
 import Hero from './sections/Hero';
 import Research from './sections/Research';
 import Experience from './sections/Experience';
-import Teaching from './sections/Teaching';
-import Contact from './sections/Contact';
 
 function App() {
   return (
@@ -14,8 +12,6 @@ function App() {
         <Hero />
         <Experience />
         <Research />
-        <Teaching />
-        <Contact />
       </main>
 
       <footer className="bg-white dark:bg-gray-900 py-8 border-t border-gray-100 dark:border-gray-800 transition-colors duration-300">

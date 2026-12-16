@@ -1,23 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
-import { Book, Monitor, Users } from 'lucide-react';
-
-const teachingItems = [
-    {
-        title: 'Visual Statistics Apps',
-        icon: <Monitor className="text-white" size={24} />,
-        color: 'bg-orange-200',
-        description: 'Interactive Python/Streamlit applications designed to demonstrate complex statistical concepts for students.',
-        details: ['Probability Distributions', 'Hypothesis Testing', 'Regression Analysis']
-    },
-    {
-        title: 'Workshops & Lectures',
-        icon: <Users className="text-white" size={24} />,
-        color: 'bg-slate-300',
-        description: 'Invited talks and hands-on workshops at international universities and conferences.',
-        details: ['Kasetsart University (Thailand)', 'PAG Conference (San Diego)', 'Genomic Data Analysis Workshop']
-    }
-];
+import { Book } from 'lucide-react';
+import teachingItems from '../data/teaching';
 
 const Teaching = () => {
     return (
